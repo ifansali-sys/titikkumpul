@@ -230,3 +230,4 @@ public/
 | Ekspor CSV | Unduh data jamaah, laporan, demplot ke Excel |
 | Audit Log | Riwayat semua aksi penting (admin only) |
 # titikkumpul
+# titikkumpul
