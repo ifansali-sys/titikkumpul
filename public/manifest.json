@@ -1,0 +1,57 @@
+{
+  "name": "Titik Kumpul Jatayu",
+  "short_name": "TK Jatayu",
+  "description": "Sistem Manajemen Titik Kumpul Jamaah — Slorok-Kromengan, Kabupaten Malang",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#16a34a",
+  "orientation": "portrait",
+  "categories": ["utilities", "emergency"],
+  "icons": [
+    {
+      "src": "/icons/icon-72.png",
+      "sizes": "72x72",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-96.png",
+      "sizes": "96x96",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-128.png",
+      "sizes": "128x128",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Check-in",
+      "url": "/checkin",
+      "description": "Daftar atau check-in jamaah"
+    },
+    {
+      "name": "Peta Zona",
+      "url": "/peta",
+      "description": "Lihat peta zona evakuasi"
+    },
+    {
+      "name": "Lapor Temuan",
+      "url": "/lapor",
+      "description": "Laporkan temuan lapangan"
+    }
+  ]
+}

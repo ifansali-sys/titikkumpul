@@ -1,0 +1,231 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model TitikKumpul {
+  id          String   @id @default(cuid())
+  kode        String   @unique
+  nama        String
+  alamat      String?
+  lat         Float?
+  lng         Float?
+  kapasitas   Int      @default(120)
+  status      String   @default("aktif") // aktif, tidak_aktif, siaga
+  deskripsi   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users             User[]
+  jamaah            Jamaah[]
+  zona              Zona[]
+  marker            Marker[]
+  laporan           Laporan[]
+  demplot           Demplot[]
+  evakuasiLog       EvakuasiLog[]
+  notifikasi        Notifikasi[]
+  pushSubscriptions PushSubscription[]
+}
+
+model User {
+  id              String       @id @default(cuid())
+  nama            String
+  email           String       @unique
+  passwordHash    String
+  role            String       @default("koordinator") // koordinator, admin
+  hp              String?
+  titikKumpulId   String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  titikKumpul          TitikKumpul?       @relation(fields: [titikKumpulId], references: [id])
+  laporan              Laporan[]
+  zonaUpdated          Zona[]
+  evakuasiLog          EvakuasiLog[]
+  notifikasiDibaca     NotifikasiDibaca[]
+  pushSubscriptions    PushSubscription[]
+}
+
+model Jamaah {
+  id              String       @id @default(cuid())
+  nama            String
+  nik             String?
+  asalRT          String?
+  asalRW          String?
+  jumlahKeluarga  Int          @default(1)
+  kondisiKhusus   String?
+  hp              String?
+  qrCode          String       @unique
+  lat             Float?
+  lng             Float?
+  waktuCheckin    DateTime     @default(now())
+  createdAt       DateTime     @default(now())
+  titikKumpulId   String?
+
+  titikKumpul     TitikKumpul? @relation(fields: [titikKumpulId], references: [id])
+}
+
+model Zona {
+  id              String       @id @default(cuid())
+  nama            String
+  level           String
+  geojson         String
+  deskripsi       String?
+  updatedBy       String?
+  titikKumpulId   String?
+  updatedAt       DateTime     @updatedAt
+  createdAt       DateTime     @default(now())
+
+  user            User?        @relation(fields: [updatedBy], references: [id])
+  titikKumpul     TitikKumpul? @relation(fields: [titikKumpulId], references: [id])
+}
+
+model Marker {
+  id              String       @id @default(cuid())
+  tipe            String
+  nama            String
+  lat             Float
+  lng             Float
+  deskripsi       String?
+  aktif           Boolean      @default(true)
+  titikKumpulId   String?
+  createdAt       DateTime     @default(now())
+
+  titikKumpul     TitikKumpul? @relation(fields: [titikKumpulId], references: [id])
+}
+
+model Laporan {
+  id              String       @id @default(cuid())
+  jenis           String
+  lat             Float?
+  lng             Float?
+  lokasi          String?
+  urgensi         String       @default("sedang")
+  status          String       @default("baru")
+  deskripsi       String?
+  foto            String?
+  panjang         Float?
+  lebar           Float?
+  dalam           Float?
+  pelaporId       String?
+  koordinatorId   String?
+  titikKumpulId   String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  pelapor         User?        @relation(fields: [pelaporId], references: [id])
+  titikKumpul     TitikKumpul? @relation(fields: [titikKumpulId], references: [id])
+}
+
+model Demplot {
+  id              String       @id @default(cuid())
+  kode            String       @unique
+  ukuranM2        Float
+  lat             Float
+  lng             Float
+  komoditas       String
+  tanggalTanam    DateTime?
+  estimasiPanen   DateTime?
+  status          String       @default("persiapan")
+  foto            String?
+  catatan         String?
+  titikKumpulId   String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  ujiTanah        UjiTanah[]
+  titikKumpul     TitikKumpul? @relation(fields: [titikKumpulId], references: [id])
+}
+
+model UjiTanah {
+  id              String   @id @default(cuid())
+  demplotId       String
+  pH              Float?
+  cOrganik        Float?
+  nTotal          Float?
+  pTersedia       Float?
+  kTersedia       Float?
+  tekstur         String?
+  kapasitasAir    Float?
+  bahanOrganik    Float?
+  tanggalUji      DateTime @default(now())
+  sampelOleh      String?
+  rekomendasi     String?
+  createdAt       DateTime @default(now())
+
+  demplot         Demplot  @relation(fields: [demplotId], references: [id], onDelete: Cascade)
+}
+
+model EvakuasiLog {
+  id              String       @id @default(cuid())
+  aktivasiOleh    String
+  titikKumpulId   String?
+  waktuMulai      DateTime     @default(now())
+  waktuSelesai    DateTime?
+  jumlahJamaah    Int          @default(0)
+  catatan         String?
+
+  user            User         @relation(fields: [aktivasiOleh], references: [id])
+  titikKumpul     TitikKumpul? @relation(fields: [titikKumpulId], references: [id])
+}
+
+model Notifikasi {
+  id              String       @id @default(cuid())
+  judul           String
+  isi             String
+  kategori        String
+  targetRole      String?
+  titikKumpulId   String?
+  createdAt       DateTime     @default(now())
+
+  titikKumpul     TitikKumpul? @relation(fields: [titikKumpulId], references: [id])
+  dibacaOleh      NotifikasiDibaca[]
+}
+
+model NotifikasiDibaca {
+  id            String   @id @default(cuid())
+  notifikasiId  String
+  userId        String
+  dibacaAt      DateTime @default(now())
+
+  notifikasi    Notifikasi @relation(fields: [notifikasiId], references: [id], onDelete: Cascade)
+  user          User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([notifikasiId, userId])
+}
+
+model Komoditas {
+  id            String  @id @default(cuid())
+  nama          String  @unique
+  durasiHari    Int
+  pHMin         Float
+  pHMax         Float
+  keterangan    String?
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  aksi        String
+  entitas     String
+  entitasId   String?
+  olehUserId  String?
+  olehNama    String?
+  data        String?
+  createdAt   DateTime @default(now())
+}
+
+model PushSubscription {
+  id            String       @id @default(cuid())
+  userId        String?
+  endpoint      String       @unique
+  p256dh        String
+  auth          String
+  titikKumpulId String?
+  createdAt     DateTime     @default(now())
+
+  user          User?        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  titikKumpul   TitikKumpul? @relation(fields: [titikKumpulId], references: [id])
+}
