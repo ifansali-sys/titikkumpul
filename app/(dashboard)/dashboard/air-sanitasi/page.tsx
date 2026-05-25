@@ -20,8 +20,9 @@ export default async function AirSanitasiPage() {
     include: { titikKumpul: { select: { kode: true, nama: true } } },
   })
 
-  const air     = markers.filter((m) => m.tipe === 'air')
-  const toilet  = markers.filter((m) => m.tipe === 'toilet')
+  type MarkerItem = (typeof markers)[number]
+  const air     = markers.filter((m: MarkerItem) => m.tipe === 'air')
+  const toilet  = markers.filter((m: MarkerItem) => m.tipe === 'toilet')
 
   const stats = [
     { label: 'Sumber Air',      count: air.length,    icon: Droplets, color: 'text-blue-600',   bg: 'bg-blue-50' },
